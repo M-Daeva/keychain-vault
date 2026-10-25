@@ -48,10 +48,10 @@ async function main() {
 
   await app.oracle.tryUpdateRecord(
     { data: "123" },
-    { resultType: ResultType.BroadcastedTx }
+    { resultType: ResultType.BroadcastedTx, isDisplayed: true }
   );
 
-  await app.oracle.queryRecord(true);
+  // await app.oracle.queryRecord(true);
 }
 
 main();
