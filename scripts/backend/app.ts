@@ -35,11 +35,23 @@ import {
 import { bs58 } from "@coral-xyz/anchor/dist/cjs/utils/bytes";
 import { ENV } from "./envs";
 
-const CLUSTER: Cluster = Cluster.Mainnet;
+const CLUSTER: Cluster = Cluster.Devnet;
 
 async function main() {
   const ownerKeypair = await readKeypair(rootPath(PATH.OWNER_KEYPAIR));
   const app = await initApp(CLUSTER, ownerKeypair);
+
+  // await app.oracle.tryInit(
+  //   { worker: ownerKeypair.publicKey },
+  //   { resultType: ResultType.BroadcastedTx }
+  // );
+
+  await app.oracle.tryUpdateRecord(
+    { data: "123" },
+    { resultType: ResultType.BroadcastedTx }
+  );
+
+  await app.oracle.queryRecord(true);
 }
 
 main();
