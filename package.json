@@ -10,8 +10,7 @@
   "private": true,
   "scripts": {
     "test-vitest": "vitest run",
-    "app": "bun run scripts/backend/app.ts",
-    "ltsvm": "bun run scripts/backend/ltsvm.ts",
+    "app": "bun run scripts/backend/core.ts",
     "codegen": "bun run scripts/backend/generate-types.ts",
     "idl-converter": "bun run scripts/backend/idl-converter.ts",
     "update-program-set": "bun run scripts/backend/update-program-set.ts --ignore 'drift pyth'",
