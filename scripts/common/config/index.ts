@@ -102,13 +102,13 @@ const TOKEN_MINTS: Record<Cluster, Record<AppToken, string>> = {
     // Layer-1 tokens
     [AppToken.WSOL]: "So11111111111111111111111111111111111111112",
     [AppToken.wETH]: "7GaqqZKjjv89fX4o9uQP6uck1mnLr8pxfPjseacCbbQL",
-    [AppToken.wBTC]: "An6eCPnnsspFAy5bUrgnNkU4hkedv9ZDRUJazUTG1ewb",
+    [AppToken.wBTC]: "DzWRP5B4NhgRz65qAG1dyAX1WReT1yx6fuW7GfGokdhE",
     [AppToken.cbBTC]: "5sczgHDRS9696LLEUZqqXJFhW7r4ehBAd8bbCGqycVMH",
     [AppToken.zBTC]: "21BvrhGLE3z5ZJHtfcBuoDSwhQVawfau4q5aU3wrp3o5",
     [AppToken.LBTC]: "5BoY4Z9AC2YpkAHSUrdoWFjjPukvXo6w66Q2hgCfwmmx",
 
     // Stablecoins
-    [AppToken.USDC]: "8XdLEJXrM3yYfFg5EpMqcCKmXXSQeBKfTjvNP619LbE2",
+    [AppToken.USDC]: "qWHehL6NjpdXxteLffxS53Nx2sjuX9cjRw9rJnbnJMc",
     [AppToken.USDT]: "CsZyJWttJbyw3F2kMALCTKYVaoS6RM3jQZbLssZZfLjA",
     [AppToken.USDY]: "DE91CxTQeDXvFQHUhDq6yMKS3QL18GfYG8cwzhEVhXEq",
     [AppToken.USDS]: "8iyXvGkvFSvK4un7z8CABh2hR2Uxip6gJQemJNS7eRD",
@@ -127,7 +127,7 @@ const TOKEN_MINTS: Record<Cluster, Record<AppToken, string>> = {
     [AppToken.JLP]: "9F6zpWcYShsPs1nij1y2dWfcEP9Xaj1dE5GWH9DwF81m",
 
     // Utility tokens
-    [AppToken.PYTH]: "HBtzyBH14hR6t5UfYT3ptL6d1pMnVCep2RY8vUgHmaRA",
+    [AppToken.PYTH]: "14D57vsZmipuW36zCtUGLBxRoTYxYUWfd8naDAcFgb6s",
     [AppToken.JUP]: "45wEBwz431H5ys4nciZCLNNBGctcRBoWBGde1an9j2J7",
     [AppToken.TNSR]: "ExxGFhmxBpZoxAgu8kRtqtMzwbKmpeXcVKQ77pdrAiyw",
     [AppToken.DRIFT]: "5HYZMeihJGN95yEvJ1h6878DWuBkrgmK3Yi7VRRcvqGm",
@@ -148,7 +148,7 @@ const TOKEN_MINTS: Record<Cluster, Record<AppToken, string>> = {
     [AppToken.MELANIA]: "8xs9mgmty4S8FYdCgra8VKvG4YgVDnW7ar9bEmZVHyo4",
     [AppToken.AI16Z]: "4iiK2R7nA5skwoHY5YhE2gGwRT67qRAtRK1k2ycSsXZq",
     [AppToken.FARTCOIN]: "CRH5J2S8TGiQu1pmC3k2a1ukGwdfWvrTX342FZoENZ5s",
-    [AppToken.PUMP]: "H3bPbQXue9wSq4PL41mGKE1r5KpaXfCZAuUYxK6Ni4kb",
+    [AppToken.PUMP]: "A25fmvacEaz67JXujw8zUDpme7BRaqF4N6t78miu9j89",
     [AppToken.ZEUS]: "G2MDmX6DuVEuSGg6MQ2gGh5Uq1jzo8d762CBiXHus1Sf",
     [AppToken["2Z"]]: "6kA37coWmbXHBy13wXap5kkuos8VBukMHYUweEVv8Aiw",
     [AppToken.MET]: "CyjnfsANW5MqzukjFiExBqcSWqxFvPRxQFwx5nN3Xocb",
