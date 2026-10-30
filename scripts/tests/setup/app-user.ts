@@ -1,7 +1,7 @@
 // Role/user keypairs and their funding.
-import type { Keypair } from "@solana/web3.js";
-import { ResultType, type ChainHelpers } from "../../common";
+import type { Keypair, TransactionInstruction } from "@solana/web3.js";
 import { Cluster } from "../../common/config";
+import { handleTx, ResultType, type ChainHelpers } from "../../common";
 import {
   getMintKeypairs,
   getTestKeypair,
@@ -35,18 +35,23 @@ export async function distributeFunds(
   for (const [token, mintKeypair] of getMintKeypairs()) {
     const { isToken2022 } = TOKEN_CONFIG[token];
 
-    for (const user of userList) {
-      // TODO: use 1 tx with multiple mint ixs
-      await chain.mintTokens(
+    const fn = async (user: Keypair) => {
+      const ixs = chain.mintTokens(
         INITIAL_TOKEN_BALANCE_INCREASED,
         mintKeypair.publicKey,
         user.publicKey,
-        {
-          isToken2022,
-          resultType: ResultType.BroadcastedTx,
-        }
+        { isToken2022, resultType: ResultType.Ixs }
       );
-    }
+
+      return ixs as Promise<TransactionInstruction[]>;
+    };
+
+    // per user: [createAta?, mintToChecked]
+    const ixsPerUser = await Promise.all(userList.map(fn));
+
+    await handleTx(chain.provider, ixsPerUser.flat(), {
+      resultType: ResultType.BroadcastedTx,
+    });
   }
 }
 
