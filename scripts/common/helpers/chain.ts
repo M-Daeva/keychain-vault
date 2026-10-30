@@ -15,12 +15,12 @@ import {
   numberFrom,
 } from "../utils";
 import {
-  AccountInfo,
+  type AccountInfo,
+  type ParsedTransactionWithMeta,
   AddressLookupTableAccount,
   AddressLookupTableProgram,
   Keypair,
   LAMPORTS_PER_SOL,
-  ParsedTransactionWithMeta,
   PublicKey,
   SystemProgram,
   TransactionInstruction,

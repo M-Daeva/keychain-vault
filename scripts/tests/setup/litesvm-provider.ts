@@ -9,10 +9,10 @@ import type {
   TxLifetime,
 } from "../../common/provider/interface";
 import {
-  AccountInfo,
+  type AccountInfo,
+  type ParsedTransactionWithMeta,
   AddressLookupTableAccount,
   AddressLookupTableProgram,
-  ParsedTransactionWithMeta,
   PublicKey,
   VersionedTransaction,
 } from "@solana/web3.js";

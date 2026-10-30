@@ -1,7 +1,7 @@
 import { Buffer } from "buffer";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
 import type { TxSettings } from "../interfaces";
-import { IdlAccounts } from "@coral-xyz/anchor";
+import type { IdlAccounts } from "@coral-xyz/anchor";
 import type { Oracle } from "../schema/types/oracle";
 import type { TxResult } from "../tx";
 import { logAndReturn } from "../utils/log";

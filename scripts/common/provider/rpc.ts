@@ -5,7 +5,7 @@ import type { ComputeConfig } from "../interfaces";
 import type { IBlockchainProvider, TxLifetime } from "./interface";
 import { wait as sleep } from "../utils";
 import {
-  Commitment,
+  type Commitment,
   Connection,
   PublicKey,
   VersionedTransaction,
