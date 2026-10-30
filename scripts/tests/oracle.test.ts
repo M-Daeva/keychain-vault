@@ -1,8 +1,10 @@
 import { describe, beforeAll, it, expect } from "vitest";
-import { ResultType, type App } from "../common";
+import { AppToken, ResultType, type App } from "../common";
 import { initTestApp } from "./setup/app";
 import { AppUser } from "./setup/app-user";
 import { bigint } from "mathjs";
+import { getPriceByAppTokenLocal } from "./setup/litesvm-config";
+import { PublicKey } from "@solana/web3.js";
 
 describe("Oracle", () => {
   const user = new AppUser();
@@ -10,9 +12,11 @@ describe("Oracle", () => {
   const worker = user.getWorker();
 
   let app: App;
+  let token: Record<AppToken, PublicKey>;
 
   beforeAll(async () => {
     app = await initTestApp(admin);
+    ({ token } = app);
     user.setChain(app.chain);
   });
 
@@ -24,18 +28,18 @@ describe("Oracle", () => {
 
     const aliceUsdcBefore = await app.chain.getAtaBalance(
       alice.publicKey,
-      app.token.USDC
+      token.USDC
     );
     const bobUsdcBefore = await app.chain.getAtaBalance(
       bob.publicKey,
-      app.token.USDC
+      token.USDC
     );
 
     await app.chain
       .withSender(alice)
       .transferTokens(
         bigint(USDC_AMOUNT),
-        app.token.USDC,
+        token.USDC,
         alice.publicKey,
         bob.publicKey,
         {
@@ -45,29 +49,32 @@ describe("Oracle", () => {
 
     const aliceUsdcAfter = await app.chain.getAtaBalance(
       alice.publicKey,
-      app.token.USDC
+      token.USDC
     );
     const bobUsdcAfter = await app.chain.getAtaBalance(
       bob.publicKey,
-      app.token.USDC
+      token.USDC
     );
 
     expect(aliceUsdcBefore - aliceUsdcAfter).toBe(USDC_AMOUNT);
     expect(bobUsdcAfter - bobUsdcBefore).toBe(USDC_AMOUNT);
 
-    // await app.oracle.tryInit(
-    //   { worker: worker.publicKey },
-    //   { resultType: ResultType.BroadcastedTx }
-    // );
+    await app.oracle.tryInit(
+      { worker: worker.publicKey },
+      { resultType: ResultType.BroadcastedTx }
+    );
 
-    // await app.oracle
-    //   .withSender(worker)
-    //   .tryUpdateRecord(
-    //     { data: RECORD },
-    //     { resultType: ResultType.BroadcastedTx }
-    //   );
+    await app.oracle
+      .withSender(worker)
+      .tryUpdateRecord(
+        { data: RECORD },
+        { resultType: ResultType.BroadcastedTx }
+      );
 
-    // const record = await app.oracle.queryRecord();
-    // expect(record.data).toBe(RECORD);
+    const record = await app.oracle.queryRecord();
+    expect(record.data).toBe(RECORD);
+
+    const wBTCPrice = getPriceByAppTokenLocal(AppToken.wBTC);
+    expect(wBTCPrice).toBe(100_000);
   });
 });

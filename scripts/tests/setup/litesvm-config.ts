@@ -228,35 +228,88 @@ export function getMintKeypair(token: AppToken): Keypair {
 }
 
 // ---------------------------------------------------------------------------
-// Price accounts (map helpers kept from legacy)
+// Prices (mock localnet USD prices)
 // ---------------------------------------------------------------------------
 
-export function createPriceAccountsMap(): Map<AppToken, PublicKey> {
-  return new Map<AppToken, PublicKey>();
-}
+/** Placeholder for a token with no mock price */
+export const PRICE_DEFAULT = 0;
 
-export function setPriceAccount(
-  priceAccounts: Map<AppToken, PublicKey>,
-  token: AppToken,
-  priceAccount: PublicKey
-): void {
-  priceAccounts.set(token, priceAccount);
-}
+// Record<AppToken, …> makes the compiler flag every missing token.
+export const TOKEN_AND_PRICE_LIST: Record<AppToken, number> = {
+  // Layer-1 tokens
+  [AppToken.WSOL]: 200,
+  [AppToken.wETH]: 3_300,
+  [AppToken.wBTC]: 100_000,
+  [AppToken.cbBTC]: 100_000,
+  [AppToken.zBTC]: 100_000,
+  [AppToken.LBTC]: 100_000,
+  // Stablecoins
+  [AppToken.USDC]: 1,
+  [AppToken.USDT]: 1,
+  [AppToken.USDY]: 1,
+  [AppToken.USDS]: 1,
+  [AppToken.PYUSD]: 1,
+  [AppToken.sUSDe]: 1,
+  [AppToken.USDe]: 1,
+  [AppToken.syrupUSDC]: 1,
+  [AppToken.AUSD]: 1,
+  // Liquid staking tokens
+  [AppToken.mSOL]: 155,
+  [AppToken.jitoSOL]: 180,
+  [AppToken.bSOL]: 155,
+  [AppToken.dSOL]: 155,
+  [AppToken.BNSOL]: 155,
+  [AppToken.JLP]: 4.5,
+  // Utility tokens
+  [AppToken.PYTH]: 0.1,
+  [AppToken.JUP]: 0.22,
+  [AppToken.TNSR]: 0.3,
+  [AppToken.DRIFT]: 0.5,
+  [AppToken.INF]: 1.1,
+  [AppToken.JTO]: 1.5,
+  [AppToken.ME]: 2,
+  [AppToken.RENDER]: 5,
+  [AppToken.CLOUD]: 0.8,
+  [AppToken.W]: 0.15,
+  // Meme & community tokens
+  [AppToken.BONK]: 0.000019,
+  [AppToken.WIF]: 1.05,
+  [AppToken.POPCAT]: 0.35,
+  [AppToken.MOTHER]: 0.04,
+  [AppToken.PENGU]: 0.013,
+  [AppToken.TRUMP]: 8,
+  [AppToken.MELANIA]: 1.2,
+  [AppToken.AI16Z]: 0.9,
+  [AppToken.FARTCOIN]: 1.3,
+  [AppToken.PUMP]: 0.005,
+  [AppToken.ZEUS]: 0.25,
+  [AppToken["2Z"]]: 0.08,
+  [AppToken.MET]: 0.12,
+  [AppToken.dfdvSOL]: 155,
 
-export function getPriceAccount(
-  priceAccounts: Map<AppToken, PublicKey>,
-  token: AppToken
-): PublicKey {
-  const priceAccount = priceAccounts.get(token);
-  if (!priceAccount) {
-    throw new Error(`Price account for ${token} is not initialized`);
+  // Kamino extension
+  [AppToken.jupSOL]: 250,
+  [AppToken.USDG]: 1,
+  [AppToken.hSOL]: 250,
+  [AppToken.STKESOL]: 80,
+  // Tokenized equities (xStocks)
+  [AppToken.SPYx]: 750,
+  [AppToken.TSLAx]: 415,
+  [AppToken.QQQx]: 730,
+  [AppToken.NVDAx]: 200,
+  [AppToken.GOOGLx]: 360,
+  [AppToken.MSTRx]: 100,
+  [AppToken.AAPLx]: 315,
+  [AppToken.CRCLx]: 70,
+  [AppToken.HOODx]: 120,
+};
+
+/** Mock localnet USD price of `appToken`. Throws if it has no price. */
+export function getPriceByAppTokenLocal(appToken: AppToken): number {
+  const price = TOKEN_AND_PRICE_LIST[appToken];
+  if (!Number.isFinite(price) || price <= PRICE_DEFAULT) {
+    throw new Error(`${appToken} has no mock localnet price`);
   }
-  return priceAccount;
-}
 
-export function tryGetPriceAccount(
-  priceAccounts: Map<AppToken, PublicKey>,
-  token: AppToken
-): PublicKey | null {
-  return priceAccounts.get(token) ?? null;
+  return price;
 }
