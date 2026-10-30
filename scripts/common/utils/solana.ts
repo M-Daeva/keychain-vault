@@ -1,6 +1,6 @@
 import bs58 from "bs58";
 import { Buffer } from "buffer";
-import { AnchorProvider, BN, Idl, Program } from "@coral-xyz/anchor";
+import { type Idl, AnchorProvider, BN, Program } from "@coral-xyz/anchor";
 import {
   AddressLookupTableAccount,
   MessageAccountKeys,

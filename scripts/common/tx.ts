@@ -6,9 +6,9 @@ import { actorKey, signTransaction, type Actor } from "./signer";
 import { ResultType, type TxSettings } from "./interfaces";
 import { li, logAndReturn } from "./utils/log";
 import {
+  type ParsedTransactionWithMeta,
   AddressLookupTableAccount,
   ComputeBudgetProgram,
-  ParsedTransactionWithMeta,
   PublicKey,
   TransactionInstruction,
   TransactionMessage,

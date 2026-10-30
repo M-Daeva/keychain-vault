@@ -1,7 +1,7 @@
 // Auto-generated Anchor types and converters
 import * as anchor from '@coral-xyz/anchor';
 import { PublicKey } from '@solana/web3.js';
-import { InitArgs, UpdateRecordArgs } from './oracle';
+import type { InitArgs, UpdateRecordArgs } from './oracle';
 
 // Anchor-generated types
 export type AnchorInitArgs = [

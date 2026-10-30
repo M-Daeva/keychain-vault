@@ -1,7 +1,7 @@
 import axios, {
-  AxiosRequestConfig,
-  AxiosInstance,
-  CreateAxiosDefaults,
+  type AxiosRequestConfig,
+  type AxiosInstance,
+  type CreateAxiosDefaults,
 } from "axios";
 
 export class Request {
