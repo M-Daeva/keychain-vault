@@ -48,7 +48,7 @@ const IGNORED_NAMES: Set<string> =
 // Paths (relative to project root)
 // ---------------------------------------------------------------------------
 
-const CONFIG_PATH = ["scripts", "common", "config", "index.ts"];
+const CONFIG_PATH = ["scripts", "common", "config", "constants.ts"];
 const SCHEMA_DIR = ["scripts", "common", "schema"];
 const HELPERS_DIR = ["scripts", "common", "helpers"];
 const BACKEND_APP_PATH = ["scripts", "backend", "app.ts"];
