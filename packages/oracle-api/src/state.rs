@@ -1,11 +1,11 @@
 use anchor_lang::prelude::*;
 
 pub const MAINNET_ADMIN: Pubkey =
-    Pubkey::from_str_const("6yANiqv13yE9TFzj4y3M1zceSdMw77xHegGCnXdJzrAn");
+    Pubkey::from_str_const("AH9JvTDAiQy2zAuFfzteNyUrW5DYoTsTLoeNjXrxTTSt");
 pub const DEVNET_ADMIN: Pubkey =
     Pubkey::from_str_const("AH9JvTDAiQy2zAuFfzteNyUrW5DYoTsTLoeNjXrxTTSt");
 pub const LOCALNET_ADMIN: Pubkey =
-    Pubkey::from_str_const("Fk5wpZL2pV8AYkMKnEo5TAJ1p88FmUxBbKsZLwpiqWqQ");
+    Pubkey::from_str_const("2ZvHnqZEPndifTmRYFUD1Wzun5HmgwPEY3NFBmeFbYmi");
 
 pub const SEED_CONFIG: &str = "config";
 pub const SEED_RECORD: &str = "record";

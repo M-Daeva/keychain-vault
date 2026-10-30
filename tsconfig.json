@@ -1,8 +1,6 @@
 {
   "include": [
-    "./migrations",
-    "./scripts",
-    "./tests"
+    "./scripts"
   ],
   "exclude": [
     "./dist"
