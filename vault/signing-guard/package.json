@@ -1,0 +1,21 @@
+{
+  "name": "signing-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vault-compatible allowlist proxy that policy-checks Solana transactions before Vault signs them (zero runtime dependencies)",
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@solana/web3.js": "1.98.4",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

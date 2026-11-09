@@ -1,0 +1,79 @@
+# Oracle signing stack: HashiCorp Vault (key custody) + signing-guard (policy firewall)
+#
+#   backend VPS ──HTTPS:8443──▶ signing-guard ──HTTPS──▶ vault:8200 (transit, ed25519)
+#                               (allowlist + tx policy)    (AppRole, audit log)
+#
+# Vault itself is published ONLY on 127.0.0.1 — admins reach it through an SSH tunnel.
+# The backend can only talk to the guard, and the guard only forwards the few
+# Vault endpoints a price-updater needs, after decoding and checking every tx.
+
+name: oracle-vault
+
+services:
+  vault:
+    image: hashicorp/vault:${VAULT_VERSION:-2.2.1}
+    container_name: vault
+    restart: unless-stopped
+    command: ["server"]
+    environment:
+      VAULT_ADDR: "https://127.0.0.1:8200"
+      VAULT_CACERT: "/vault/tls/ca.crt"
+      # disable_mlock = true in vault.hcl (recommended with raft storage); dirs are pre-chowned by setup
+      SKIP_SETCAP: "true"
+      SKIP_CHOWN: "true"
+    ports:
+      - "127.0.0.1:8200:8200" # admin only, via `ssh -L 8200:127.0.0.1:8200 vps`
+    volumes:
+      - ./config/vault.hcl:/vault/config/vault.hcl:ro
+      - ./data/vault:/vault/data
+      - ./data/logs:/vault/logs
+      - ./tls/vault:/vault/tls:ro
+    networks:
+      signing:
+        ipv4_address: 172.30.0.2
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID] # entrypoint drops from root to the `vault` user (su-exec)
+    security_opt: ["no-new-privileges:true"]
+    ulimits:
+      core: 0 # no core dumps (they could contain key material)
+    healthcheck:
+      # 200 = unsealed+active, 429 standby, 472/473 perf standby, 501 not init, 503 sealed
+      test: ["CMD-SHELL", "wget -q --spider --no-check-certificate 'https://127.0.0.1:8200/v1/sys/health?sealedcode=200&uninitcode=200' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  signing-guard:
+    build: ./signing-guard
+    container_name: signing-guard
+    restart: unless-stopped
+    depends_on: [vault]
+    environment:
+      GUARD_LISTEN_PORT: "8443"
+      VAULT_UPSTREAM: "https://vault:8200"
+      GUARD_POLICY_FILE: "/guard/policy.json"
+      GUARD_TLS_CERT: "/guard/tls/server.crt"
+      GUARD_TLS_KEY: "/guard/tls/server.key"
+      GUARD_TLS_CA: "/guard/tls/ca.crt"
+      # Comma-separated CIDRs allowed to connect at all (your backend VPS)
+      GUARD_ALLOWED_CIDRS: "${BACKEND_IP:?set BACKEND_IP in .env}/32"
+    ports:
+      - "${GUARD_PUBLIC_PORT:-8443}:8443"
+    volumes:
+      - ./policy.json:/guard/policy.json:ro
+      - ./tls/guard:/guard/tls:ro
+    networks:
+      signing:
+        ipv4_address: 172.30.0.10 # trusted by Vault for X-Forwarded-For (see vault.hcl)
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=8m"]
+
+networks:
+  signing:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
