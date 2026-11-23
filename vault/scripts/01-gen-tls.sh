@@ -11,7 +11,8 @@ source "$(dirname "$0")/lib.sh"
 
 DAYS_CA=3650
 DAYS_LEAF=825
-mkdir -p tls/vault tls/guard out
+mkdir -p tls/vault tls/guard out data/vault data/logs
+chmod 700 out
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 if [[ -f tls/ca.crt ]]; then
