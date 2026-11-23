@@ -10,6 +10,8 @@
   "private": true,
   "scripts": {
     "test-vitest": "vitest run",
+    "test-guard": "GUARD_DIR=./vault ./scripts/tests/vault/run.sh",
+    "test-all": "bun test-vitest && bun test-guard",
     "app": "bun run scripts/backend/core.ts",
     "codegen": "bun run scripts/backend/generate-types.ts",
     "idl-converter": "bun run scripts/backend/idl-converter.ts",
