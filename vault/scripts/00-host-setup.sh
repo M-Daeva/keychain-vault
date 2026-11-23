@@ -7,6 +7,10 @@ source "$(dirname "$0")/lib.sh"
 
 GUARD_PORT="${GUARD_PUBLIC_PORT:-8443}"
 
+# No prompts, and stop needrestart from restarting services (incl. ssh) mid-install,
+# which can drop your SSH session and kill this script halfway.
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1
+
 info "packages"
 apt-get update -qq
 apt-get install -y -qq ca-certificates curl gnupg jq openssl python3 ufw unattended-upgrades >/dev/null

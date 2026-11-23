@@ -42,6 +42,7 @@ its unseal keys and its policy file stay out of reach.
 git clone <your repo> /opt/oracle-vault && cd /opt/oracle-vault/vault
 cp .env.example .env && nano .env            # BACKEND_IP, GUARD_PUBLIC_HOST, ...
 
+chmod +x scripts/*.sh          # run from /opt/oracle-vault/vault
 ADMIN_SSH_CIDR=<your.ip>/32 ./scripts/00-host-setup.sh   # docker, ufw, swap off, no core dumps
 ./scripts/01-gen-tls.sh        # private CA + certs; then move out/ca.key offline
 ./scripts/02-init-unseal.sh    # init: prints 5 unseal shares + root token ONCE, then unseals
