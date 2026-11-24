@@ -4,7 +4,7 @@ import { initApp } from "./app";
 
 const CLUSTER: Cluster = Cluster.Devnet;
 
-const PRICE_LIST: number[] = [123, 456, 789];
+const PRICE_LIST: number[] = [123, 124, 123, 122];
 
 async function main() {
   const signer = await loadWorkerSigner();
@@ -19,7 +19,7 @@ async function main() {
         { data: price },
         { resultType: ResultType.BroadcastedTx }
       );
-      i = i !== 2 ? i + 1 : 0;
+      i = i !== PRICE_LIST.length - 1 ? i + 1 : 0;
 
       li({ price });
     } catch (error) {
