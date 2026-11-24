@@ -23,7 +23,7 @@ async function main() {
 
       li({ price });
     } catch (error) {
-      li(error);
+      console.error(error);
     }
 
     await wait(60 * 1e3);
