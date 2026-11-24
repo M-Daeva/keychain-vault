@@ -9,6 +9,9 @@ pub enum ProgError {
 pub enum CustomError {
     #[msg("Zero amount to send!")]
     ZeroAmount,
+
+    #[msg("Parameters are not provided!")]
+    NoParameters,
 }
 
 impl From<CustomError> for ProgError {
