@@ -37,7 +37,18 @@ async function secret(
   name: string
 ): Promise<string> {
   if (inline) return inline.trim();
-  if (file) return (await readFile(file, "utf8")).trim();
+  if (file) {
+    try {
+      return (await readFile(file, "utf8")).trim();
+    } catch (e) {
+      throw new Error(
+        `Vault config: cannot read ${name}File "${file}" (${
+          (e as NodeJS.ErrnoException).code ?? e
+        }). ` +
+          `Copy it from the Vault server, or set <NAME>_SOURCE=keypair to use a local key.`
+      );
+    }
+  }
   throw new Error(`Vault config: ${name} or ${name}File is required`);
 }
 

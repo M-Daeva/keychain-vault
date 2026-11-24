@@ -1,12 +1,12 @@
-import { loadAdminSigner } from "./signer.node";
+import { loadWorkerSigner } from "./signer.node";
 import { Cluster, ResultType } from "../common";
 import { initApp } from "./app";
 
 const CLUSTER: Cluster = Cluster.Devnet;
 
 async function main() {
-  const adminSigner = await loadAdminSigner();
-  const app = await initApp(CLUSTER, adminSigner);
+  const signer = await loadWorkerSigner();
+  const app = await initApp(CLUSTER, signer);
 
   // await app.oracle.tryInit(
   //   { worker: ownerKeypair.publicKey },
@@ -14,7 +14,7 @@ async function main() {
   // );
 
   await app.oracle.tryUpdateRecord(
-    { data: "123" },
+    { data: "456" },
     { resultType: ResultType.BroadcastedTx, isDisplayed: true }
   );
 
