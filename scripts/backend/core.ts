@@ -1,24 +1,33 @@
 import { loadWorkerSigner } from "./signer.node";
-import { Cluster, ResultType } from "../common";
+import { Cluster, li, ResultType, wait } from "../common";
 import { initApp } from "./app";
 
 const CLUSTER: Cluster = Cluster.Devnet;
+
+const PRICE_LIST: number[] = [123, 456, 789];
 
 async function main() {
   const signer = await loadWorkerSigner();
   const app = await initApp(CLUSTER, signer);
 
-  // await app.oracle.tryInit(
-  //   { worker: ownerKeypair.publicKey },
-  //   { resultType: ResultType.BroadcastedTx }
-  // );
+  let i = 0;
+  while (true) {
+    const price = PRICE_LIST[i].toString();
 
-  await app.oracle.tryUpdateRecord(
-    { data: "456" },
-    { resultType: ResultType.BroadcastedTx, isDisplayed: true }
-  );
+    try {
+      await app.oracle.tryUpdateRecord(
+        { data: price },
+        { resultType: ResultType.BroadcastedTx }
+      );
+      i = i !== 2 ? i + 1 : 0;
 
-  await app.oracle.queryRecord(true);
+      li({ price });
+    } catch (error) {
+      li(error);
+    }
+
+    await wait(60 * 1e3);
+  }
 }
 
 main();
