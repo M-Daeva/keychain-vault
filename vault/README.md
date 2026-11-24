@@ -37,17 +37,28 @@ A small **signing-guard** sits in front of Vault and refuses to forward anything
 Use a **separate VPS** from the backend if you can. If the backend box gets owned, the Vault box,
 its unseal keys and its policy file stay out of reach.
 
-```bash
-# on the Vault VPS, as root
-git clone <your repo> /opt/oracle-vault && cd /opt/oracle-vault/vault
-cp .env.example .env && nano .env            # BACKEND_IP, GUARD_PUBLIC_HOST, ...
+Servers get only what they run: each VPS checks out just its part of the repo with a git sparse
+checkout, so `git pull` still works for updates.
 
-chmod +x scripts/*.sh          # run from /opt/oracle-vault/vault
+```bash
+# on the Vault VPS, as root: clone ONLY vault/ (no programs/, scripts/, Cargo files, ...)
+git clone --filter=blob:none --no-checkout <your repo> /opt/oracle-vault
+cd /opt/oracle-vault
+git sparse-checkout set --no-cone '/vault/'
+git checkout main
+cd vault && chmod +x scripts/*.sh
+cp .env.example .env && nano .env            # BACKEND_IP, GUARD_PUBLIC_HOST, UNSEAL_SHARES/THRESHOLD, ...
+
+tmux new -s setup                            # survives SSH drops: `tmux attach -t setup`
 ADMIN_SSH_CIDR=<your.ip>/32 ./scripts/00-host-setup.sh   # docker, ufw, swap off, no core dumps
 ./scripts/01-gen-tls.sh        # private CA + certs; then move out/ca.key offline
-./scripts/02-init-unseal.sh    # init: prints 5 unseal shares + root token ONCE, then unseals
-./scripts/03-configure.sh      # audit log, transit key, policy, AppRole, guard; revokes root
+./scripts/02-init-unseal.sh    # init: prints the unseal shares + root token ONCE, then unseals
+./scripts/03-configure.sh      # audit log, transit key, policy, AppRole, guard; offers to revoke root
 ```
+
+Already cloned the whole repo? Trim it in place: `cd /opt/oracle-vault && git sparse-checkout set --no-cone '/vault/'`.
+That removes every tracked file outside `vault/` and keeps your git-ignored `.env`, `data/`, `tls/` and `out/`.
+`<your.ip>` is the address you SSH from: `echo "$SSH_CLIENT" | cut -d' ' -f1` on the VPS.
 
 `03-configure.sh` prints the worker's **Solana address** and writes:
 
@@ -56,7 +67,7 @@ ADMIN_SSH_CIDR=<your.ip>/32 ./scripts/00-host-setup.sh   # docker, ufw, swap off
 - `policy.json`: the guard policy with the signer address filled in. Review it, and commit it.
 
 After **every reboot** Vault comes up sealed. Key holders run `./scripts/unseal.sh`
-(3 of 5 shares). That's the price of a key that can't be pulled from a disk snapshot.
+(`UNSEAL_THRESHOLD` shares). That's the price of a key that can't be pulled from a disk snapshot.
 If you need unattended restarts, use auto-unseal with a cloud KMS. It's convenient, but the
 cloud account then becomes part of what you trust.
 
@@ -66,28 +77,55 @@ A root token for maintenance is created only with a quorum (`vault operator gene
 ## 2. Backend
 
 ```bash
-# backend VPS
-sudo mkdir -p /etc/oracle && sudo chmod 700 /etc/oracle
-# copy: role_id, secret_id, and tls/ca.crt → /etc/oracle/vault-ca.crt  (chmod 400, owned by the service user)
-bun add @solana/keychain        # already a dependency in your repo
+apt-get update && apt-get install -y unzip
+curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash -s "bun-v1.2.13"
+# on the backend VPS, as root: clone ONLY what the backend runs
+git clone --filter=blob:none --no-checkout <your repo> /opt/oracle-backend
+cd /opt/oracle-backend
+git sparse-checkout set --no-cone \
+  '/package.json' '/bun.lock' '/tsconfig.json' \
+  '/scripts/common/' '/scripts/backend/' \
+  '!/scripts/backend/codegen.ts' '!/scripts/backend/generate-types.ts' \
+  '!/scripts/backend/idl-converter.ts' '!/scripts/backend/update-program-set.ts'
+git checkout main
+bun install --frozen-lockfile --production   # skips devDependencies (test tools, codegen)
 ```
 
-Copy `scripts/backend/vault.node.ts` and `signer.node.ts` (it replaces yours and is backward compatible) into your repo, then:
+If something fails to import after `--production`, a package your backend uses is listed under
+`devDependencies`. Move it to `dependencies` in your repo.
+
+**Credentials.** Create them by hand, pasting the values from the Vault VPS
+(`cat out/role_id out/secret_id tls/ca.crt` there):
+
+```bash
+mkdir -p /etc/oracle && chmod 700 /etc/oracle
+nano /etc/oracle/role_id        # paste role_id
+nano /etc/oracle/secret_id      # paste secret_id
+nano /etc/oracle/vault-ca.crt   # paste the whole ca.crt, BEGIN/END lines included
+chmod 400 /etc/oracle/*         # if the backend runs as another user: chown that user first
+```
+
+Then delete them on the Vault VPS: `shred -u out/role_id out/secret_id`.
+
+**Config** in `/opt/oracle-backend/.env`:
 
 ```ini
-# .env
-WORKER_VAULT={"addr":"https://vault.example.com:8443","keyName":"oracle-worker","publicKey":"<from 03-configure>","roleIdFile":"/etc/oracle/role_id","secretIdFile":"/etc/oracle/secret_id"}
-ADMIN_KEYPAIR=/path/to/admin.json   # only on the machine you run --init from, NOT the server
+WORKER_VAULT={"addr":"https://<vault-vps-ip>:8443","keyName":"oracle-worker","publicKey":"<from 03-configure>","roleIdFile":"/etc/oracle/role_id","secretIdFile":"/etc/oracle/secret_id"}
+LOCALNET_RPC_URL=http://127.0.0.1:8899
+DEVNET_RPC_URL=https://api.devnet.solana.com
+MAINNET_RPC_URL=https://api.mainnet-beta.solana.com
 ```
+
+No `ADMIN_*` on the server: run `vault-example.ts --init` (which needs `ADMIN_KEYPAIR`) from your own machine.
+On your machine you can keep several signers in `.env` and pick one with `WORKER_SOURCE=vault|signer|keypair`.
 
 `NODE_EXTRA_CA_CERTS=/etc/oracle/vault-ca.crt` must be set in the **process** environment
 (systemd `Environment=`, pm2 `env`, or shell). Node and Bun read it at startup, before dotenv runs.
 If you use a real domain with a Let's Encrypt certificate on the guard, you don't need it at all.
 
 ```bash
-bun scripts/backend/vault-example.ts --init            # once: admin sets worker = Vault key
-bun scripts/backend/vault-example.ts --price 101.25    # update through Vault
-bun scripts/backend/vault-example.ts --attack-demo     # transfer + 100x price → both refused
+NODE_EXTRA_CA_CERTS=/etc/oracle/vault-ca.crt bun scripts/backend/vault-example.ts --price 101.25   # update through Vault
+NODE_EXTRA_CA_CERTS=/etc/oracle/vault-ca.crt bun scripts/backend/vault-example.ts --attack-demo    # transfer + 100x price → both refused
 ```
 
 In your own code, nothing else changes:
