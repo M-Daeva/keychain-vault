@@ -4,7 +4,7 @@ pub mod instructions;
 
 use {
     anchor_lang::prelude::*,
-    instructions::{init::*, update_record::*},
+    instructions::{init::*, update_config::*, update_record::*},
 };
 
 // IDL builder doesn't see ID from cpi package, we need to duplicate it here
@@ -16,6 +16,10 @@ pub mod oracle {
 
     pub fn init(ctx: Context<Init>, worker: Pubkey) -> Result<()> {
         ctx.accounts.init(worker)
+    }
+
+    pub fn update_config(ctx: Context<UpdateConfig>, worker: Option<Pubkey>) -> Result<()> {
+        ctx.accounts.update_config(worker)
     }
 
     pub fn update_record(ctx: Context<UpdateRecord>, data: String) -> Result<()> {

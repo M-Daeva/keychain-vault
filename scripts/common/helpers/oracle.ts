@@ -40,6 +40,24 @@ export class OracleHelpers extends ProgramHelpers<Oracle> {
     return this.send([ix], txSettings);
   }
 
+  async tryUpdateConfig(
+    args: IOracle.UpdateConfigArgs,
+    txSettings?: TxSettings
+  ): Promise<TxResult> {
+    // PDA
+    const [config] = this.pdaConfig();
+
+    const ix = await this.program.methods
+      .updateConfig(...IAOracle.convertUpdateConfigArgs(args))
+      .accountsStrict({
+        sender: this.senderKey(txSettings),
+        config,
+      })
+      .instruction();
+
+    return this.send([ix], txSettings);
+  }
+
   async tryUpdateRecord(
     args: IOracle.UpdateRecordArgs,
     txSettings?: TxSettings

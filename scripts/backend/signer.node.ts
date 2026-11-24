@@ -36,36 +36,54 @@ export async function loadSigner(
   return fromKitSigner(signer as unknown as KitPartialSigner);
 }
 
+type SignerSource = "vault" | "signer" | "keypair";
+const SOURCES: SignerSource[] = ["vault", "signer", "keypair"];
+
 /**
- * Resolves a named signer from env (first match wins):
+ * Resolves a named signer from env:
  *   <NAME>_VAULT    JSON VaultAppRoleConfig — HashiCorp Vault via AppRole (production)
  *                   {"addr":"https://vault.example.com:8443","keyName":"oracle-worker",
  *                    "publicKey":"<base58>","roleIdFile":"/etc/oracle/role_id",
  *                    "secretIdFile":"/etc/oracle/secret_id"}
  *   <NAME>_SIGNER   JSON KeychainSignerConfig, e.g. {"backend":"aws-kms",...}
  *   <NAME>_KEYPAIR  path to a solana-keygen JSON file (dev / CI only)
+ *
+ * <NAME>_SOURCE=vault|signer|keypair picks one explicitly, so several can stay
+ * configured in .env (e.g. WORKER_SOURCE=keypair for local runs). Without it the
+ * first one set wins, in the order above.
  * Returns undefined if none is set.
  */
 export async function loadSignerFromEnv(
   name: string,
   env: NodeJS.ProcessEnv = process.env
 ): Promise<TxSigner | undefined> {
-  const vault = env[`${name}_VAULT`];
-  if (vault) {
-    return loadVaultSigner(JSON.parse(vault) as VaultAppRoleConfig);
+  const picked = env[`${name}_SOURCE`]?.trim().toLowerCase();
+  if (picked && !SOURCES.includes(picked as SignerSource)) {
+    throw new Error(
+      `${name}_SOURCE must be one of ${SOURCES.join(", ")}, got "${picked}"`
+    );
   }
 
-  const config = env[`${name}_SIGNER`];
-  if (config) {
-    return loadSigner(JSON.parse(config) as KeychainSignerConfig);
+  const source =
+    (picked as SignerSource | undefined) ??
+    SOURCES.find((s) => env[`${name}_${s.toUpperCase()}`]);
+  if (!source) return undefined;
+
+  const value = env[`${name}_${source.toUpperCase()}`];
+  if (!value) {
+    throw new Error(
+      `${name}_SOURCE=${source} but ${name}_${source.toUpperCase()} is not set`
+    );
   }
 
-  const keypairPath = env[`${name}_KEYPAIR`];
-  if (keypairPath) {
-    return fromKeypair(await readKeypair(keypairPath));
+  switch (source) {
+    case "vault":
+      return loadVaultSigner(JSON.parse(value) as VaultAppRoleConfig);
+    case "signer":
+      return loadSigner(JSON.parse(value) as KeychainSignerConfig);
+    case "keypair":
+      return fromKeypair(await readKeypair(value));
   }
-
-  return undefined;
 }
 
 /**

@@ -1,11 +1,15 @@
 // Auto-generated Anchor types and converters
 import * as anchor from '@coral-xyz/anchor';
 import { PublicKey } from '@solana/web3.js';
-import type { InitArgs, UpdateRecordArgs } from './oracle';
+import type { InitArgs, UpdateConfigArgs, UpdateRecordArgs } from './oracle';
 
 // Anchor-generated types
 export type AnchorInitArgs = [
   PublicKey
+];
+
+export type AnchorUpdateConfigArgs = [
+  PublicKey | null
 ];
 
 export type AnchorUpdateRecordArgs = [
@@ -19,6 +23,14 @@ export function convertInitArgs(
 ): AnchorInitArgs {
   return [
     args.worker
+  ];
+}
+
+export function convertUpdateConfigArgs(
+  args: UpdateConfigArgs
+): AnchorUpdateConfigArgs {
+  return [
+    args.worker != null ? args.worker : null
   ];
 }
 
