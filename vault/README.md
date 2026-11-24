@@ -84,6 +84,7 @@ git clone --filter=blob:none --no-checkout <your repo> /opt/oracle-backend
 cd /opt/oracle-backend
 git sparse-checkout set --no-cone \
   '/package.json' '/bun.lock' '/tsconfig.json' \
+  '/ecosystem.config.cjs' '/be_start.sh' '/be_stop.sh' \
   '/scripts/common/' '/scripts/backend/' \
   '!/scripts/backend/codegen.ts' '!/scripts/backend/generate-types.ts' \
   '!/scripts/backend/idl-converter.ts' '!/scripts/backend/update-program-set.ts'
@@ -135,6 +136,22 @@ const worker = await loadWorkerSigner();          // WORKER_VAULT
 const app = await initApp(Cluster.Mainnet, worker);
 await app.oracle.tryUpdateRecord({ data: price }); // guard checks it, Vault signs
 ```
+
+**Run it with pm2.** pm2 itself runs on Node (Ubuntu's 18.x is enough); the backend runs on Bun.
+`ecosystem.config.cjs` sets `NODE_EXTRA_CA_CERTS`, the working directory and the restart policy.
+
+```bash
+apt-get install -y nodejs npm && npm install -g pm2
+pm2 startup systemd          # once: start pm2 (and the saved apps) on boot
+
+cd /opt/oracle-backend
+./be_start.sh                # starts "core", or reloads it if already running; saves the list
+pm2 logs core                # follow logs
+./be_stop.sh                 # stop
+```
+
+Updates: `cd /opt/oracle-backend && git pull && ./be_start.sh`. Run
+`bun install --frozen-lockfile --production` first if `package.json` or `bun.lock` changed.
 
 Tokens last 1h and are bound to `BACKEND_IP`. `vault.node.ts` logs in again before expiry, and once more
 if Vault reports an expired or revoked token. It never retries a guard refusal.
