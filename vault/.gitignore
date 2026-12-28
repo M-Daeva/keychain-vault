@@ -3,3 +3,7 @@ data/
 tls/
 out/
 backups/
+
+# Guard policy with the live signer address (created by 03-configure.sh).
+# Not a secret (the pubkey is on-chain), but keep the live deployment file local.
+policy.json
