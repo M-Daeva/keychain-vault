@@ -42,7 +42,7 @@ checkout, so `git pull` still works for updates.
 
 ```bash
 # on the Vault VPS, as root: clone ONLY vault/ (no programs/, scripts/, Cargo files, ...)
-git clone --filter=blob:none --no-checkout <your repo> /opt/oracle-vault
+git clone --filter=blob:none --no-checkout https://github.com/M-Daeva/keychain-vault.git /opt/oracle-vault
 cd /opt/oracle-vault
 git sparse-checkout set --no-cone '/vault/'
 git checkout main
@@ -80,7 +80,7 @@ A root token for maintenance is created only with a quorum (`vault operator gene
 apt-get update && apt-get install -y unzip
 curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash -s "bun-v1.2.13"
 # on the backend VPS, as root: clone ONLY what the backend runs
-git clone --filter=blob:none --no-checkout <your repo> /opt/oracle-backend
+git clone --filter=blob:none --no-checkout https://github.com/M-Daeva/keychain-vault.git /opt/oracle-backend
 cd /opt/oracle-backend
 git sparse-checkout set --no-cone \
   '/package.json' '/bun.lock' '/tsconfig.json' \
